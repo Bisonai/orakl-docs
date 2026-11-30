@@ -6,8 +6,6 @@ description: Brief Description Of The Orakl Network For Node Operators
 
 The Orakl Network is a service composed of [hybrid smart contracts](https://blog.chain.link/hybrid-smart-contracts-explained/) utilizing both onchain and offchain computation in order to deliver following solutions:
 
-* [Verifiable Random Function (VRF)](../developers-guide/vrf.md)
-* [Request-Response](../developers-guide/request-response.md)
 * [Data Feed](../developers-guide/data-feed.md)
 
 ## Onchain Orakl Network
@@ -21,8 +19,6 @@ Offchain part is split to several auxiliary micro services, and the main oracle 
 * [Orakl Network API](api.md)
 * [Orakl Network CLI](cli/)
 * [Orakl Network Fetcher](broken-reference)
-* [Orakl Network VRF](vrf.md)
-* [Orakl Network Request-Response](request-response.md)
 * [Orakl Network Data Feed](data-feed.md)
 * [Orakl Network Delegator](delegator.md)
 * [Helm Chart Infra Setup](broken-reference)

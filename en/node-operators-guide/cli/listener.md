@@ -4,7 +4,7 @@ description: List, Inser, Remove, Activate And Deactivate Orakl Network Listener
 
 # Listener
 
-The **Orakl Network Listener** is a microservice that is part of every Orakl Network solution (VRF, Request-Response). The listener configuration includes [`chain`](chain.md), [`service`](service.md), `address` and `eventName` property. The **Orakl Network Listener** listens for an event defined as `eventName` emitted from smart contract `address`.
+The **Orakl Network Listener** is a microservice that is part of the Orakl Network Data Feed solution. The listener configuration includes [`chain`](chain.md), [`service`](service.md), `address` and `eventName` property. The **Orakl Network Listener** listens for an event defined as `eventName` emitted from smart contract `address`.
 
 The **Orakl Network CLI** provides commands to modify both [permanent](listener.md#permanent-state) or [ephemeral state](listener.md#ephemeral-state) of **Orakl Network Listener**. The list of supported actions is shown below:
 
@@ -35,29 +35,15 @@ orakl-cli listener list \
 orakl-cli listener list --chain baobab --service DATA_FEED
 ```
 
-The example output of `listener list` command is displayed below. It includes three different listeners that should listen on three addresses for three different events: `RandomWordsRequested`, `NewRound` and `DataRequested`.
+The example output of `listener list` command is displayed below. It includes a listener for the `NewRound` event.
 
 ```json
 [
   {
     "id": "1",
-    "address": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
-    "eventName": "RandomWordsRequested",
-    "service": "VRF",
-    "chain": "baobab"
-  },
-  {
-    "id": "2",
     "address": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
     "eventName": "NewRound",
     "service": "DATA_FEED",
-    "chain": "baobab"
-  },
-  {
-    "id": "3",
-    "address": "0x45778c29A34bA00427620b937733490363839d8C",
-    "eventName": "DataRequested",
-    "service": "REQUEST_RESPONSE",
     "chain": "baobab"
   }
 ]
@@ -86,7 +72,7 @@ orakl-cli listener list \
 - example
 
 ```sh
-orakl-cli listener list --service VRF
+orakl-cli listener list --service DATA_FEED
 ```
 
 ### Insert New Listener
@@ -104,7 +90,7 @@ orakl-cli listener insert \
 - example
 
 ```sh
-orakl-cli listener insert --chain baobab --service VRF --address 0x123 --eventName RandomWordsRequested
+orakl-cli listener insert --chain baobab --service DATA_FEED --address 0x123 --eventName NewRound
 ```
 
 ### Remove Listener Specified By `id`
