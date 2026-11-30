@@ -9,7 +9,6 @@ The **Orakl Network CLI** is a tool to configure and manage the **Orakl Network*
 - [Chain](chain.md)
 - [Service](service.md)
 - [Listener](listener.md)
-- [VRF Keys](vrf-keys.md)
 - [Reporter](reporter.md)
 - [Proxy](proxy.md)
 - [Fetcher](fetcher.md)
@@ -39,7 +38,6 @@ where <subcommand> can be one of:
 - chain
 - service
 - listener
-- vrf
 - fetcher
 - reporter
 - version

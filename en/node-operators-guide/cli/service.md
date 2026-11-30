@@ -20,13 +20,11 @@ To list all serviced registered in the Orakl Network state, run the command belo
 orakl-cli service list
 ```
 
-The example output after listing all services can be seen in the listing below. In this case, there are three services: `VRF`, `DATA_FEED` and `REQUEST_RESPONSE`.
+The example output after listing all services can be seen in the listing below. In this case, there is one service: `DATA_FEED`.
 
 ```json
 [
-  { "id": 1, "name": "VRF" },
-  { "id": 2, "name": "DATA_FEED" },
-  { "id": 3, "name": "REQUEST_RESPONSE" }
+  { "id": 1, "name": "DATA_FEED" }
 ]
 ```
 
@@ -42,7 +40,7 @@ orakl-cli service insert \
 - example
 
 ```sh
-orakl-cli service insert --name VRF
+orakl-cli service insert --name DATA_FEED
 ```
 
 ### Remove Service Specified By `id`

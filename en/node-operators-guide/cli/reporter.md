@@ -39,7 +39,7 @@ orakl-cli reporter list \
 - example
 
 ```sh
-orakl-cli reporter list --chain baobab --service VRF
+orakl-cli reporter list --chain baobab --service DATA_FEED
 ```
 
 ### Insert New Reporter
@@ -58,7 +58,7 @@ orakl-cli reporter insert \
 - example
 
 ```sh
-orakl-cli reporter insert --chain baobab --service VRF --address 0x12 --privateKey abc12 --oracleAddress 0xab
+orakl-cli reporter insert --chain baobab --service DATA_FEED --address 0x12 --privateKey abc12 --oracleAddress 0xab
 ```
 
 ### Remove Reporter Specified By `id`
