@@ -287,6 +287,23 @@ curl --location 'https://dal.kairos.orakl.network/latest-data-feeds/transpose/AD
 
 </details>
 
+### Errors
+
+Errors return a JSON body with an `error` message:
+
+```json
+{ "error": "symbol not found: FOO-USDT" }
+```
+
+| Status | Cause |
+| ------ | ----- |
+| 400    | malformed symbol list (symbols must be `{BASE}-{QUOTE}`, comma-separated) |
+| 401    | missing or invalid `X-API-Key` |
+| 404    | requested symbol not found (`/latest-data-feeds/{symbol,...}` and its `transpose` variant fail the whole request), or unknown route |
+| 503    | API key could not be verified, retry later |
+
+Symbols are case-insensitive. Duplicates in the list are returned once. Responses for `all` are sorted by symbol.
+
 ## WebSocket API
 
 Testnet (WSS): [wss://dal.kairos.orakl.network/ws](wss://dal.kairos.orakl.network/ws)
@@ -331,6 +348,13 @@ websocat wss://dal.kairos.orakl.network/ws -H "X-API-Key: $API_KEY"
 ```
 
 </details>
+
+#### Behaviour
+
+- Right after a `SUBSCRIBE`, each newly subscribed symbol's latest value is sent once (snapshot), followed by live updates. Messages may repeat an `aggregateTime` you already have, for example after reconnecting; keep the newest per symbol.
+- Unknown symbols in `params` are ignored.
+- The server sends a WebSocket ping every 30 seconds and closes the connection if no pong arrives within 10 seconds. Standard WebSocket clients answer pings automatically while reading.
+- A client that does not read fast enough is disconnected (close code 1008). An invalid JSON message closes the connection (close code 1003). Reconnect and subscribe again in both cases.
 
 ## Onchain Price Data Submission
 
