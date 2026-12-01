@@ -300,6 +300,7 @@ Errors return a JSON body with an `error` message:
 | 400    | malformed symbol list (symbols must be `{BASE}-{QUOTE}`, comma-separated) |
 | 401    | missing or invalid `X-API-Key` |
 | 404    | requested symbol not found (`/latest-data-feeds/{symbol,...}` and its `transpose` variant fail the whole request), or unknown route |
+| 429    | `/ws` only: the API key already has the maximum number of open WebSocket connections (see [WebSocket API](data-availability-layer-api.md#websocket-api)) |
 | 503    | API key could not be verified, retry later |
 
 Symbols are case-insensitive. Duplicates in the list are returned once. Responses for `all` are sorted by symbol.
@@ -352,6 +353,7 @@ websocat wss://dal.kairos.orakl.network/ws -H "X-API-Key: $API_KEY"
 #### Behaviour
 
 - Right after a `SUBSCRIBE`, each newly subscribed symbol's latest value is sent once (snapshot), followed by live updates. Messages may repeat an `aggregateTime` you already have, for example after reconnecting; keep the newest per symbol.
+- Each API key can hold up to **10 WebSocket connections** at the same time. Further connection attempts are refused with HTTP 429 and a JSON `error` body until one of the key's connections closes. A connection that dropped without closing (for example, a network failure) keeps its slot until the server detects it, within about 40 seconds. One connection can subscribe to any number of symbols, so open one per application instead of one per symbol. If you need more connections, [contact us](mailto:business@orakl.network).
 - Unknown symbols in `params` are ignored.
 - The server sends a WebSocket ping every 30 seconds and closes the connection if no pong arrives within 10 seconds. Standard WebSocket clients answer pings automatically while reading.
 - A client that does not read fast enough is disconnected (close code 1008). An invalid JSON message closes the connection (close code 1003). Reconnect and subscribe again in both cases.
