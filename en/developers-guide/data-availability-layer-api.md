@@ -8,355 +8,233 @@ The onchain price data can be updated on-demand by a user through the pull-based
 
 The DAL API requires the `X-API-Key` header. Please [contact us](mailto:business@orakl.network) to receive a valid API key.
 
-## Basic Return Types
+## Endpoints
 
-| Property      | Type   | Explanation         |
-| ------------- | ------ | ------------------- |
-| symbol        | string | symbol name         |
-| value         | string | price value         |
-| aggregateTime | string | timestamp value     |
-| proof         | string | proof hexstring     |
+| Network | REST | WebSocket |
+| ------- | ---- | --------- |
+| Mainnet | `https://dal.mainnet.orakl.network` | `wss://dal.mainnet.orakl.network/v2/ws` |
+| Testnet (Kairos) | `https://dal.kairos.orakl.network` | `wss://dal.kairos.orakl.network/v2/ws` |
+
+The examples below use a shell variable for the host and your API key:
+
+```bash
+DAL_HOST=dal.mainnet.orakl.network   # or dal.kairos.orakl.network
+API_KEY=<your API key>
+```
+
+## Feed Object
+
+| Property      | Type   | Explanation |
+| ------------- | ------ | ----------- |
+| symbol        | string | pair symbol, `{BASE}-{QUOTE}` |
+| value         | string | price as an integer string, scaled by `decimals` |
+| aggregateTime | string | aggregation time, Unix milliseconds |
+| proof         | string | signatures hexstring, for [onchain submission](data-availability-layer-api.md#onchain-price-data-submission) |
 | feedHash      | string | feed hash hexstring |
-| decimals      | string | decimals            |
+| decimals      | number | decimals of `value` |
 
-### Rest API
+`value`, `aggregateTime`, `proof` and `feedHash` are strings so large integers stay exact. The price is `value / 10^decimals`.
 
-- Testnet (REST): [https://dal.kairos.orakl.network](https://dal.kairos.orakl.network)
-- Mainnet (REST): [https://dal.mainnet.orakl.network](https://dal.mainnet.orakl.network)
+## REST API
 
-### GET `/symbols`
+Successful responses are JSON objects with a `data` field. Symbols are case-insensitive; lists are sorted by symbol.
 
-returns supported symbols
+### GET `/v2/symbols`
+
+Returns the supported symbols.
 
 <details>
 
-<summary>Example Request</summary>
+<summary>Example</summary>
 
 ```bash
-curl --location --request GET 'https://dal.kairos.orakl.network/symbols' \
---header 'X-API-Key: $API_KEY' \
---header 'Content-Type: application/json'
+curl "https://$DAL_HOST/v2/symbols" -H "X-API-Key: $API_KEY"
 ```
 
-</details>
-
-<details>
-
-<summary>Example Response</summary>
-
-```bash
-[
-"WAVES-KRW",
-"BTC-USDT",
-"CHF-USD",
-"DAI-USDT",
-"JOY-USDT",
-"PAXG-USDT",
-"GBP-USD",
-"WEMIX-USDT",
-"ATOM-USDT",
-"DOGE-USDT",
-"KSP-KRW",
-"LTC-USDT",
-"TRX-USDT",
-"EUR-USD",
-"JPY-USD",
-"MNR-KRW",
-"USDC-USDT",
-"XRP-KRW",
-"BNB-USDT",
-"ETH-KRW",
-"ETH-USDT",
-"MBX-KRW",
-"PER-KLAY",
-"BLAST-KRW",
-"BTC-KRW",
-"DOT-USDT",
-"FTM-USDT",
-"ZRO-KRW",
-"USDT-KRW",
-"XRP-USDT",
-"AVAX-USDT",
-"BORA-KRW",
-"KRW-USD",
-"SOL-USDT",
-"UNI-USDT",
-"PEPE-USDT",
-"SHIB-USDT",
-"SOL-KRW",
-"ADA-USDT",
-"AKT-KRW",
-"KLAY-USDT",
-"MATIC-USDT",
-"ONDO-KRW"
-]
-```
-
-</details>
-
-### GET `/latest-data-feeds/all`
-
-returns latest submission parameters for all supported pairs
-
-<details>
-
-<summary>Example Request</summary>
-
-```bash
-curl --location --request GET 'https://dal.kairos.orakl.network/latest-data-feeds/all' \
---header 'X-API-Key: $API_KEY' \
---header 'Content-Type: application/json'
-```
-
-</details>
-
-<details>
-
-<summary>Example Response</summary>
-
-```bash
-[
-    {
-        "symbol": "BTC-USDT",
-        "value": "6426575817343",
-        "aggregateTime": "1721886857",
-        "proof": "0x6cb90489dddc93c376425355cb497353695e53d91a7d61c3f1e122b1e5c0e2367dc95d36f40d5960784250008ed4a9f18d75b189f0d72eb9e2564e0a05ad374a1c",
-        "feedHash": "0xa92bcb5bc51aa5535ed0cc3f522992dd9a6fb2e8dd6dcf484705d93eb3cd167a",
-        "decimals": "8"
-    },
-    {
-        "symbol": "ETH-USDT",
-        "value": "318659264245",
-        "aggregateTime": "1721886857",
-        "proof": "0xd7c13dd825dd112de3ce52f704514d60c41f6d34bea3be13fc44a46394376ebd3947bdcb8d8dec9ae2959d1992b99220d4bf60988c7482b9ee98d3079199096b1b",
-        "feedHash": "0x7020b52841bb268cbc78137a54d4bf1f5305eed1039fb5d003ba95b8ededc46c",
-        "decimals": "8"
-    }
-    ...
-]
-```
-
-</details>
-
-### GET `/latest-data-feeds/{symbol,symbol,...}`
-
-returns the latest submission parameters for requested pairs
-
-<details>
-
-<summary>Example Request</summary>
-
-```bash
-curl --location --request GET 'https://dal.kairos.orakl.network/latest-data-feeds/all' \
---header 'X-API-Key: $API_KEY' \
---header 'Content-Type: application/json'
-```
-
-</details>
-
-<details>
-
-<summary>Example Response</summary>
-
-```bash
-[
-    {
-        "symbol": "BTC-USDT",
-        "value": "6426575817343",
-        "aggregateTime": "1721886857",
-        "proof": "0x6cb90489dddc93c376425355cb497353695e53d91a7d61c3f1e122b1e5c0e2367dc95d36f40d5960784250008ed4a9f18d75b189f0d72eb9e2564e0a05ad374a1c",
-        "feedHash": "0xa92bcb5bc51aa5535ed0cc3f522992dd9a6fb2e8dd6dcf484705d93eb3cd167a",
-        "decimals": "8"
-    },
-    {
-        "symbol": "ETH-USDT",
-        "value": "318659264245",
-        "aggregateTime": "1721886857",
-        "proof": "0xd7c13dd825dd112de3ce52f704514d60c41f6d34bea3be13fc44a46394376ebd3947bdcb8d8dec9ae2959d1992b99220d4bf60988c7482b9ee98d3079199096b1b",
-        "feedHash": "0x7020b52841bb268cbc78137a54d4bf1f5305eed1039fb5d003ba95b8ededc46c",
-        "decimals": "8"
-    }
-    ...
-]
-```
-
-</details>
-
-### GET `/latest-data-feeds/transpose/all`
-
-returns latest submission paramters for all pairs in transpose format
-
-<details>
-
-<summary>Example Request</summary>
-
-```bash
-curl --location 'https://dal.kairos.orakl.network/latest-data-feeds/transpose/all' \
---header 'X-API-Key: $API_KEY'
-```
-
-</details>
-
-<details>
-
-<summary>Example Response</summary>
-
-```bash
+```json
 {
-    "symbols": [
-        "ADA-USDT",
-        "BTC-USDT",
-        ...
-    ],
-    "values": [
-        "39386169",
-        "6416315907599",
-        ...
-    ],
-    "aggregateTimes": [
-        "1721888065",
-        "1721888065",
-        ...
-    ],
-    "proofs": [
-        "0xb2257cad024889288e0a047d8ab55e0553a9ccafbfbb3ada10392abc2c2bc24c0398189260c4141a3e39b1361445d3d394b2fe0b953b97eaabe9c081dff4c4441b",
-        "0x0ad8a61c99bd5b911b37c98d5424c02f7c22afad5b18a434c9e4132a4542da9a2e499b26b75e6e256bc1d77301e5f9edeb62967c3180db2b7b3dbf2c0e8c0c6c1c",
-        ...
-    ],
-    "feedHashes": [
-        "0x5f741f7995dc7d3a3a89dd2daccc6c019033c69204605aabf2739c3aa5ec8a62",
-        "0xa92bcb5bc51aa5535ed0cc3f522992dd9a6fb2e8dd6dcf484705d93eb3cd167a",
-        ...
-    ],
-    "decimals": [
-        "8",
-        "8",
-        ...
-    ]
+  "data": ["ADA-USDT", "BTC-USDT", "ETH-USDT", "KAIA-USDT", "USDT-KRW", "..."]
 }
 ```
 
 </details>
 
-### Get `/latest-data-feeds/transpose/{symbol, symbol..}`
+### GET `/v2/feeds`
 
-returns latest submission paramters for certain pairs in transpose format
+Returns the latest feed object of every requested symbol.
+
+| Query | Default | Explanation |
+| ----- | ------- | ----------- |
+| `symbols` | all symbols | comma-separated list, e.g. `BTC-USDT,ETH-USDT` |
+| `partial` | `false` | `false`: an unknown symbol fails the whole request (404 `symbol_not_found`). `true`: known symbols are returned and the rest are listed in `missing` |
+| `format`  | `rows` | `rows`: an array of feed objects. `columnar`: one array per field (`symbols`, `values`, `aggregateTimes`, `proofs`, `feedHashes`, `decimals`), handy for the batch [`submit`](data-availability-layer-api.md#submit-function) call |
 
 <details>
-<summary>Example Request</summary>
+
+<summary>Example</summary>
 
 ```bash
-curl --location 'https://dal.kairos.orakl.network/latest-data-feeds/transpose/ADA-USDT,BTC-USDT' \
---header 'X-API-Key: $API_KEY'
+curl "https://$DAL_HOST/v2/feeds?symbols=BTC-USDT,ETH-USDT" -H "X-API-Key: $API_KEY"
+```
+
+```json
+{
+  "data": [
+    {
+      "symbol": "BTC-USDT",
+      "value": "6426575817343",
+      "aggregateTime": "1796004167507",
+      "proof": "0x6cb90489dddc93c376425355cb497353695e53d91a7d61c3f1e122b1e5c0e2367dc95d36f40d5960784250008ed4a9f18d75b189f0d72eb9e2564e0a05ad374a1c",
+      "feedHash": "0xa92bcb5bc51aa5535ed0cc3f522992dd9a6fb2e8dd6dcf484705d93eb3cd167a",
+      "decimals": 8
+    },
+    {
+      "symbol": "ETH-USDT",
+      "value": "318659264245",
+      "aggregateTime": "1796004167521",
+      "proof": "0xd7c13dd825dd112de3ce52f704514d60c41f6d34bea3be13fc44a46394376ebd3947bdcb8d8dec9ae2959d1992b99220d4bf60988c7482b9ee98d3079199096b1b",
+      "feedHash": "0x7020b52841bb268cbc78137a54d4bf1f5305eed1039fb5d003ba95b8ededc46c",
+      "decimals": 8
+    }
+  ],
+  "missing": []
+}
 ```
 
 </details>
 
 <details>
 
-<summary> Example Response </summary>
+<summary>Example: columnar, partial</summary>
 
 ```bash
+curl "https://$DAL_HOST/v2/feeds?symbols=BTC-USDT,FOO-USDT&partial=true&format=columnar" -H "X-API-Key: $API_KEY"
+```
+
+```json
 {
-    "symbols": [
-        "ADA-USDT",
-        "BTC-USDT"
-    ],
-    "values": [
-        "39386169",
-        "6416315907599"
-    ],
-    "aggregateTimes": [
-        "1721888065",
-        "1721888065"
-    ],
-    "proofs": [
-        "0xb2257cad024889288e0a047d8ab55e0553a9ccafbfbb3ada10392abc2c2bc24c0398189260c4141a3e39b1361445d3d394b2fe0b953b97eaabe9c081dff4c4441b",
-        "0x0ad8a61c99bd5b911b37c98d5424c02f7c22afad5b18a434c9e4132a4542da9a2e499b26b75e6e256bc1d77301e5f9edeb62967c3180db2b7b3dbf2c0e8c0c6c1c"
-    ],
-    "feedHashes": [
-        "0x5f741f7995dc7d3a3a89dd2daccc6c019033c69204605aabf2739c3aa5ec8a62",
-        "0xa92bcb5bc51aa5535ed0cc3f522992dd9a6fb2e8dd6dcf484705d93eb3cd167a"
-    ],
-    "decimals": [
-        "8",
-        "8"
-    ]
+  "data": {
+    "symbols": ["BTC-USDT"],
+    "values": ["6426575817343"],
+    "aggregateTimes": ["1796004167507"],
+    "proofs": ["0x6cb9…"],
+    "feedHashes": ["0xa92b…"],
+    "decimals": [8]
+  },
+  "missing": ["FOO-USDT"]
 }
 ```
+
+</details>
+
+### GET `/v2/feeds/history`
+
+Returns recent price history per symbol: the last value in each `step` over the `range`.
+
+| Query | Default | Explanation |
+| ----- | ------- | ----------- |
+| `symbols` | all symbols | comma-separated list; an unknown symbol fails the request (404 `symbol_not_found`) |
+| `range` | `24h` | `24h` or `7d` |
+| `step` | `5m` | a multiple of `5m`, at most `range`, e.g. `1h` |
+
+<details>
+
+<summary>Example</summary>
+
+```bash
+curl "https://$DAL_HOST/v2/feeds/history?symbols=BTC-USDT&range=24h&step=1h" -H "X-API-Key: $API_KEY"
+```
+
+```json
+{
+  "data": {
+    "BTC-USDT": {
+      "decimals": 8,
+      "points": [
+        { "time": 1796112000000, "value": "6090088801929" },
+        { "time": 1796115600000, "value": "6094213370012" }
+      ]
+    }
+  }
+}
+```
+
+`time` is the start of the step, Unix milliseconds.
 
 </details>
 
 ### Errors
 
-Errors return a JSON body with an `error` message:
+Errors return a JSON body with an `error` object:
 
 ```json
-{ "error": "symbol not found: FOO-USDT" }
+{ "error": { "code": "symbol_not_found", "message": "symbol not found: FOO-USDT", "symbols": ["FOO-USDT"] } }
 ```
 
-| Status | Cause |
-| ------ | ----- |
-| 400    | malformed symbol list (symbols must be `{BASE}-{QUOTE}`, comma-separated) |
-| 401    | missing or invalid `X-API-Key` |
-| 404    | requested symbol not found (`/latest-data-feeds/{symbol,...}` and its `transpose` variant fail the whole request), or unknown route |
-| 429    | `/ws` only: the API key already has the maximum number of open WebSocket connections (see [WebSocket API](data-availability-layer-api.md#websocket-api)) |
-| 503    | API key could not be verified, retry later |
+`symbols` is present only for symbol errors.
 
-Symbols are case-insensitive. Duplicates in the list are returned once. Responses for `all` are sorted by symbol.
+| Status | `code` | Cause |
+| ------ | ------ | ----- |
+| 400 | `invalid_symbol` | malformed symbol list (symbols must be `{BASE}-{QUOTE}`, comma-separated) |
+| 400 | `invalid_parameter` | invalid `partial`, `format`, `range` or `step` |
+| 401 | `unauthorized` | missing or invalid `X-API-Key` |
+| 404 | `symbol_not_found` | requested symbol unknown or without data |
+| 404 | `not_found` | unknown route |
+| 429 | `too_many_connections` | WebSocket only: the API key already has the maximum number of open connections |
+| 503 | `key_store_unavailable` | API key could not be verified, retry later |
+| 500 | `internal` | DAL error, retry later |
 
 ## WebSocket API
 
-Testnet (WSS): [wss://dal.kairos.orakl.network/ws](wss://dal.kairos.orakl.network/ws)
-
-Mainnet (WSS): [wss://dal.mainnet.orakl.network/ws](wss://dal.mainnet.orakl.network/ws)
-
-### Connect and Request `/ws`
-
-subscribes and pushes price feeds
+Connect to `wss://<host>/v2/ws` with the `X-API-Key` header, then send requests as JSON text messages.
 
 <details>
 
-<summary>Example Request</summary>
+<summary>Example</summary>
 
 ```bash
-# connect
-websocat wss://dal.kairos.orakl.network/ws -H "X-API-Key: $API_KEY"
-# subscribe
-{
-  "method": "SUBSCRIBE",
-  "params": [
-    "submission@BTC-USDT"
-  ]
-}
+websocat "wss://$DAL_HOST/v2/ws" -H "X-API-Key: $API_KEY"
+{"id": 1, "method": "SUBSCRIBE", "params": ["BTC-USDT", "ETH-USDT"]}
+```
+
+```json
+{"id": 1, "result": {"subscribed": ["BTC-USDT", "ETH-USDT"], "invalid": []}}
+{"event": "snapshot", "data": {"symbol": "BTC-USDT", "value": "6426575817343", "aggregateTime": "1796004167507", "proof": "0x6cb9…", "feedHash": "0xa92b…", "decimals": 8}}
+{"event": "snapshot", "data": {"symbol": "ETH-USDT", "value": "318659264245", "aggregateTime": "1796004167521", "proof": "0xd7c1…", "feedHash": "0x7020…", "decimals": 8}}
+{"event": "update", "data": {"symbol": "BTC-USDT", "value": "6426612034411", "aggregateTime": "1796004167907", "proof": "0x41aa…", "feedHash": "0xa92b…", "decimals": 8}}
 ```
 
 </details>
 
-<details>
+### Requests
 
-<summary>Example Response</summary>
+| Method | `params` | Reply `result` |
+| ------ | -------- | -------------- |
+| `SUBSCRIBE` | symbols | `{"subscribed": [...], "invalid": [...]}`: symbols now subscribed, and unknown symbols (ignored) |
+| `UNSUBSCRIBE` | symbols | `{"unsubscribed": [...]}` |
+| `LIST_SUBSCRIPTIONS` | none | `{"subscriptions": [...]}` |
 
-```bash
-{
-        "symbol": "BTC-USDT",
-        "value": "6426575817343",
-        "aggregateTime": "1721886857",
-        "proof": "0x6cb90489dddc93c376425355cb497353695e53d91a7d61c3f1e122b1e5c0e2367dc95d36f40d5960784250008ed4a9f18d75b189f0d72eb9e2564e0a05ad374a1c",
-        "feedHash": "0xa92bcb5bc51aa5535ed0cc3f522992dd9a6fb2e8dd6dcf484705d93eb3cd167a",
-        "decimals": "8"
-}
+`id` is a number or a string chosen by you and echoed in the reply (`null` if omitted). Every request gets exactly one reply. A message that is not valid JSON, has an unknown `method` or an invalid `id` gets an error reply and the connection stays open:
+
+```json
+{"id": 4, "error": {"code": "invalid_request", "message": "unknown method: PING"}}
 ```
 
-</details>
+### Messages
 
-#### Behaviour
+Data messages carry an `event` and a [feed object](data-availability-layer-api.md#feed-object) in `data`; replies carry `id`. A message never has both.
 
-- Right after a `SUBSCRIBE`, each newly subscribed symbol's latest value is sent once (snapshot), followed by live updates. Messages may repeat an `aggregateTime` you already have, for example after reconnecting; keep the newest per symbol.
-- Each API key can hold up to **10 WebSocket connections** at the same time. Further connection attempts are refused with HTTP 429 and a JSON `error` body until one of the key's connections closes. A connection that dropped without closing (for example, a network failure) keeps its slot until the server detects it, within about 40 seconds. One connection can subscribe to any number of symbols, so open one per application instead of one per symbol. If you need more connections, [contact us](mailto:business@orakl.network).
-- Unknown symbols in `params` are ignored.
+- `snapshot`: right after a `SUBSCRIBE`, once per newly subscribed symbol, its latest value. The reply always comes first.
+- `update`: every new value of a subscribed symbol.
+
+A snapshot may repeat a value you already have (for example after reconnecting); keep the newest `aggregateTime` per symbol.
+
+### Limits
+
+- Each API key can hold up to **10 WebSocket connections** at the same time. Further connection attempts are refused with HTTP 429 (`too_many_connections`) until one of the key's connections closes. A connection that dropped without closing (for example, a network failure) keeps its slot until the server detects it, within about 40 seconds. One connection can subscribe to any number of symbols, so open one per application instead of one per symbol. If you need more connections, [contact us](mailto:business@orakl.network).
 - The server sends a WebSocket ping every 30 seconds and closes the connection if no pong arrives within 10 seconds. Standard WebSocket clients answer pings automatically while reading.
-- A client that does not read fast enough is disconnected (close code 1008). An invalid JSON message closes the connection (close code 1003). Reconnect and subscribe again in both cases.
+- A client that does not read fast enough is disconnected (close code 1008). Reconnect and subscribe again.
+- A connection without any subscription may be closed by the hourly cleanup; subscribe right after connecting.
 
 ## Onchain Price Data Submission
 
